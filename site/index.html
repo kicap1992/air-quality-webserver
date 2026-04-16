@@ -2,271 +2,279 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <title>Sensor Kualitas Udara</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #e5e7eb;
-      padding: 20px;
-    }
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sistem Monitoring Kualitas Udara</title>
 
-    .card {
-      background: #1e293b;
-      padding: 15px;
-      margin: 10px 0;
-      border-radius: 8px;
-      font-size: 20px;
-    }
-
-    #container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 10px;
-    }
-  </style>
+	<link rel="stylesheet" href="assets/styles/style-horizontal.min.css">
+	<link rel="stylesheet" href="assets/plugin/mCustomScrollbar/jquery.mCustomScrollbar.min.css">
+	<link rel="stylesheet" href="assets/plugin/waves/waves.min.css">
+	<link rel="stylesheet" href="assets/plugin/sweet-alert/sweetalert.css">
 </head>
 
 <body>
+	<header class="fixed-header">
+		<div class="header-top">
+			<div class="container">
+				<div class="pull-left">
+					<a href="index.html" class="logo">Monitor Kualitas Udara</a>
+				</div>
+			</div>
+		</div>
 
-  <h1>🌱 Sensor Kualitas Udara</h1>
+		<nav class="nav-horizontal">
+			<div class="container">
+				<ul class="menu">
+					<li class="current">
+						<a href="index.html">
+							<i class="ico fa fa-home"></i>
+							<span>Halaman Utama</span>
+						</a>
+					</li>
+				</ul>
+			</div>
+		</nav>
+	</header>
 
-  <div id="container"></div>
+	<div id="wrapper">
+		<div class="main-content container">
+			<div class="row small-spacing" id="ini_dia"></div>
 
-  <hr>
-  <button onclick="openDialog()">Add Sensor</button>
+			<div style="margin-top:20px;">
+				<button class="btn btn-primary" onclick="openDialog()">Add Sensor</button>
+			</div>
 
-  <!-- MODAL -->
-  <div id="dialog"
-    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7);">
-    <div style="background:#1e293b; padding:20px; width:300px; margin:100px auto; border-radius:10px;">
+			<footer class="footer">
+				<ul class="list-inline">
+					<li>2026 © SULAIMAN, Universitas Muhammadiyah Parepare.</li>
+				</ul>
+			</footer>
+		</div>
+	</div>
 
-      <h3>Tambah Sensor</h3>
+	<!-- Modal -->
+	<div id="dialog"
+		style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.6); z-index:9999;">
+		<div style="background:#fff; padding:20px; width:350px; margin:100px auto; border-radius:10px;">
+			<h4>Tambah Sensor</h4>
 
-      <label>Kecamatan:</label><br>
-      <select id="kecamatan" onchange="loadKelurahan()">
-        <option value="">-- Pilih Kecamatan --</option>
-      </select>
-      <br><br>
+			<label>Kecamatan</label>
+			<select id="kecamatan" class="form-control" onchange="loadKelurahan()">
+				<option value="">-- Pilih Kecamatan --</option>
+			</select>
 
-      <label>Kelurahan:</label><br>
-      <select id="kelurahan">
-        <option value="">-- Pilih Kelurahan --</option>
-      </select>
-      <br><br>
+			<br>
 
-      <label>Alamat:</label><br>
-      <textarea id="alamat" rows="3" style="width:100%"></textarea>
-      <br><br>
+			<label>Kelurahan</label>
+			<select id="kelurahan" class="form-control">
+				<option value="">-- Pilih Kelurahan --</option>
+			</select>
 
-      <button onclick="addSensor()">Simpan</button>
-      <button onclick="closeDialog()">Batal</button>
-    </div>
-  </div>
+			<br>
 
-  <script>
-    function getStatus(aq) {
-      if (aq >= 90) return "Sangat Baik";
-      if (aq >= 70) return "Baik";
-      if (aq >= 50) return "Sedang";
-      if (aq > 30) return "Buruk";
-      return "Sangat Buruk";
-    }
+			<label>Alamat</label>
+			<textarea id="alamat" class="form-control"></textarea>
 
-    async function fetchAllSensors() {
-      try {
-        const res = await fetch("/api/sensors");
-        return await res.json();
-      } catch (err) {
-        console.error("Failed to fetch sensors", err);
-        return [];
-      }
-    }
+			<br>
 
-    async function fetchSensorData(id) {
-      try {
-        const res = await fetch(`/api/sensordata/${id}`);
-        return await res.json();
-      } catch (err) {
-        console.error(`Failed sensor ${id}`, err);
-        return null;
-      }
-    }
+			<button class="btn btn-success" onclick="addSensor()">Simpan</button>
+			<button class="btn btn-default" onclick="closeDialog()">Batal</button>
+		</div>
+	</div>
 
-    // ============================
-    // BUILD UI ONCE
-    // ============================
-    async function initSensors() {
-      const container = document.getElementById("container");
-      container.innerHTML = "";
+	<script src="assets/scripts/jquery.min.js"></script>
+	<script src="assets/plugin/bootstrap/js/bootstrap.min.js"></script>
+	<script src="assets/scripts/main.min.js"></script>
 
-      const sensors = await fetchAllSensors();
+	<script>
+		function getStatus(aq) {
+			if (aq >= 90) return "Sangat Baik";
+			if (aq >= 70) return "Baik";
+			if (aq >= 50) return "Sedang";
+			if (aq > 30) return "Buruk";
+			return "Sangat Buruk";
+		}
 
-      for (const sensor of sensors) {
-        const data = await fetchSensorData(sensor.id);
+		async function fetchAllSensors() {
+			const res = await fetch("/api/sensors");
+			return await res.json();
+		}
 
-        const card = document.createElement("div");
-        card.className = "card";
+		async function fetchSensorData(id) {
+			const res = await fetch(`/api/sensordata/${id}`);
+			return await res.json();
+		}
 
-        if (!data || data.error) {
-          card.innerHTML = `
-            <h3>Sensor ID: ${sensor.id}</h3>
-            <p style="color: orange;">Belum Ada Data</p>
-          `;
-        } else {
-          card.innerHTML = `
-            <h3>Sensor ID: ${sensor.id}</h3>
-            <small>${data.kecamatan} - ${data.kelurahan}</small><br>
-            <small>${data.alamat}</small><br><br>
+		async function initSensors() {
+			const container = document.getElementById("ini_dia");
+			container.innerHTML = "";
 
-            Karbon Oksida: <span id="co2-${sensor.id}">-</span> ppm<br>
-            Karbon Monoksida: <span id="co-${sensor.id}">-</span> ppm<br>
-            Benzena: <span id="bz-${sensor.id}">-</span> ppm<br>
-            Jumlah: <span id="aq-${sensor.id}">-</span> %<br>
-            Kualitas: <span id="qa-${sensor.id}">-</span>
-          `;
-        }
+			const sensors = await fetchAllSensors();
 
-        container.appendChild(card);
-      }
-    }
+			for (const sensor of sensors) {
+				const data = await fetchSensorData(sensor.id);
 
-    // ============================
-    // UPDATE VALUES ONLY
-    // ============================
-    async function updateSensorValues() {
-      const sensors = await fetchAllSensors();
+				const card = document.createElement("div");
+				card.className = "col-lg-6 col-xs-12";
 
-      for (const sensor of sensors) {
-        const data = await fetchSensorData(sensor.id);
+				if (!data || data.error) {
+					card.innerHTML = `
+				<div class="box-content card white">
+					<h4 class="box-title">Sensor ID: ${sensor.id}</h4>
+					<div class="card-content">
+						<p style="color: orange;">Belum Ada Data</p>
+					</div>
+				</div>
+			`;
+				} else {
+					card.innerHTML = `
+				<div class="box-content card white">
+					<h4 class="box-title">Sensor ID: ${sensor.id}</h4>
+					<div class="card-content">
+						<form class="form-horizontal">
 
-        if (!data || data.error) continue;
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Lokasi</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">${data.kecamatan} - ${data.kelurahan}</p>
+								</div>
+							</div>
 
-        document.getElementById(`co2-${sensor.id}`).textContent = data.co2;
-        document.getElementById(`co-${sensor.id}`).textContent = data.co;
-        document.getElementById(`bz-${sensor.id}`).textContent = data.bz;
-        document.getElementById(`aq-${sensor.id}`).textContent = data.aq;
-        document.getElementById(`qa-${sensor.id}`).textContent = getStatus(data.aq);
-      }
-    }
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Alamat</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">${data.alamat}</p>
+								</div>
+							</div>
 
-    // ============================
-    // MODAL CONTROL
-    // ============================
-    function openDialog() {
-      document.getElementById("dialog").style.display = "block";
-      loadKecamatan();
-    }
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Karbon Monoksida</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">
+										<span id="co2-${sensor.id}">-</span> ppm
+									</p>
+								</div>
+							</div>
 
-    function closeDialog() {
-      document.getElementById("dialog").style.display = "none";
-    }
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Karbon Oksida</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">
+										<span id="co-${sensor.id}">-</span> ppm
+									</p>
+								</div>
+							</div>
 
-    // ============================
-    // LOAD KECAMATAN
-    // ============================
-    async function loadKecamatan() {
-      try {
-        const res = await fetch("/api/kecamatan");
-        const data = await res.json();
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Benzena</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">
+										<span id="bz-${sensor.id}">-</span> ppm
+									</p>
+								</div>
+							</div>
 
-        const select = document.getElementById("kecamatan");
-        select.innerHTML = `<option value="">-- Pilih Kecamatan --</option>`;
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Kualitas</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">
+										<span id="aq-${sensor.id}">-</span> %
+									</p>
+								</div>
+							</div>
 
-        data.forEach(k => {
-          const option = document.createElement("option");
-          option.value = k.id;
-          option.textContent = k.nama;
-          select.appendChild(option);
-        });
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Status</label>
+								<div class="col-sm-8">
+									<p class="form-control-static">
+										<span id="qa-${sensor.id}">-</span>
+									</p>
+								</div>
+							</div>
 
-      } catch (err) {
-        console.error("Failed load kecamatan", err);
-      }
-    }
+						</form>
+					</div>
+				</div>
+			`;
+				}
 
-    // ============================
-    // LOAD KELURAHAN
-    // ============================
-    async function loadKelurahan() {
-      const kecamatanId = document.getElementById("kecamatan").value;
+				container.appendChild(card);
+			}
+		}
 
-      const select = document.getElementById("kelurahan");
-      select.innerHTML = `<option value="">-- Pilih Kelurahan --</option>`;
+		async function updateSensorValues() {
+			const sensors = await fetchAllSensors();
 
-      if (!kecamatanId) return;
+			for (const sensor of sensors) {
+				const data = await fetchSensorData(sensor.id);
 
-      try {
-        const res = await fetch(`/api/kelurahan?kecamatan_id=${kecamatanId}`);
-        const data = await res.json();
+				if (!data || data.error) continue;
 
-        data.forEach(k => {
-          const option = document.createElement("option");
-          option.value = k.id;
-          option.textContent = k.nama;
-          select.appendChild(option);
-        });
+				const co2 = document.getElementById(`co2-${sensor.id}`);
+				if (!co2) continue;
 
-      } catch (err) {
-        console.error("Failed load kelurahan", err);
-      }
-    }
+				document.getElementById(`co2-${sensor.id}`).textContent = data.co2;
+				document.getElementById(`co-${sensor.id}`).textContent = data.co;
+				document.getElementById(`bz-${sensor.id}`).textContent = data.bz;
+				document.getElementById(`aq-${sensor.id}`).textContent = data.aq;
+				document.getElementById(`qa-${sensor.id}`).textContent = getStatus(data.aq);
+			}
+		}
 
-    // ============================
-    // ADD SENSOR
-    // ============================
-    async function addSensor() {
-      const kelurahan = document.getElementById("kelurahan").value;
-      const alamat = document.getElementById("alamat").value;
+		function openDialog() {
+			document.getElementById("dialog").style.display = "block";
+			loadKecamatan();
+		}
 
-      if (!kelurahan || !alamat) {
-        alert("Semua field wajib diisi!");
-        return;
-      }
+		function closeDialog() {
+			document.getElementById("dialog").style.display = "none";
+		}
 
-      try {
-        const res = await fetch("/api/addSensor", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            kelurahan,
-            alamat
-          })
-        });
+		async function loadKecamatan() {
+			const res = await fetch("/api/kecamatan");
+			const data = await res.json();
 
-        const result = await res.json();
+			const select = document.getElementById("kecamatan");
+			select.innerHTML = `<option value="">-- Pilih Kecamatan --</option>`;
 
-        if (!res.ok) {
-          alert(result.error || "Gagal");
-          return;
-        }
+			data.forEach(item => {
+				select.innerHTML += `<option value="${item.id}">${item.nama}</option>`;
+			});
+		}
 
-        alert("Sensor berhasil ditambahkan!");
+		async function loadKelurahan() {
+			const id = document.getElementById("kecamatan").value;
+			const res = await fetch(`/api/kelurahan?kecamatan_id=${id}`);
+			const data = await res.json();
 
-        closeDialog();
+			const select = document.getElementById("kelurahan");
+			select.innerHTML = `<option value="">-- Pilih Kelurahan --</option>`;
 
-        document.getElementById("kecamatan").value = "";
-        document.getElementById("kelurahan").innerHTML = `<option value="">-- Pilih Kelurahan --</option>`;
-        document.getElementById("alamat").value = "";
+			data.forEach(item => {
+				select.innerHTML += `<option value="${item.id}">${item.nama}</option>`;
+			});
+		}
 
-        await initSensors(); // rebuild only when new sensor added
-      } catch (err) {
-        console.error(err);
-        alert("Error");
-      }
-    }
+		async function addSensor() {
+			const kelurahan = document.getElementById("kelurahan").value;
+			const alamat = document.getElementById("alamat").value;
 
-    // ============================
-    // INIT
-    // ============================
-    initSensors();
-    updateSensorValues()
-    setInterval(updateSensorValues, 5000);
-  </script>
+			await fetch("/api/addSensor", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ kelurahan, alamat })
+			});
 
+			closeDialog();
+			await initSensors();
+			updateSensorValues();
+		}
+
+		initSensors();
+		updateSensorValues();
+		setInterval(updateSensorValues, 5000);
+	</script>
 </body>
 
 </html>
