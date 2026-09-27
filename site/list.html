@@ -11,6 +11,13 @@
 	<link rel="stylesheet" href="assets/plugin/mCustomScrollbar/jquery.mCustomScrollbar.min.css">
 	<link rel="stylesheet" href="assets/plugin/waves/waves.min.css">
 	<link rel="stylesheet" href="assets/plugin/sweet-alert/sweetalert.css">
+
+	<!-- check in localStorage if user is logged in -->
+	<script>
+		if (!localStorage.getItem('isLoggedIn')) {
+			window.location.href = 'index.html';
+		}
+	</script>
 </head>
 
 <body>
@@ -18,7 +25,7 @@
 		<div class="header-top">
 			<div class="container">
 				<div class="pull-left">
-					<a href="index.html" class="logo">Monitor Kualitas Udara</a>
+					<a href="monitor.html" class="logo">Monitor Kualitas Udara</a>
 				</div>
 			</div>
 		</div>
@@ -27,7 +34,7 @@
 			<div class="container">
 				<ul class="menu">
 					<li>
-						<a href="index.html">
+						<a href="monitor.html">
 							<i class="ico fa fa-home"></i>
 							<span>Halaman Utama</span>
 						</a>
@@ -36,6 +43,12 @@
 						<a href="list.html">
 							<i class="ico fa fa-list"></i>
 							<span>List Sensor</span>
+						</a>
+					</li>
+					<li>
+						<a href="#" onclick="localStorage.removeItem('isLoggedIn'); window.location.href='index.html';">
+							<i class="ico fa fa-sign-out"></i>
+							<span>Logout</span>
 						</a>
 					</li>
 				</ul>
@@ -47,7 +60,7 @@
 		<div class="main-content container">
 			<div class="row small-spacing" id="ini_dia"></div>
 
-			
+
 
 			<footer class="footer">
 				<ul class="list-inline">
@@ -63,16 +76,16 @@
 	<script src="assets/plugin/nprogress/nprogress.js"></script>
 	<script src="assets/scripts/main.js"></script>
 
-<script>
-	async function loadSensors() {
-		try {
-			const res = await fetch("/api/sensors");
-			const sensors = await res.json();
-			console.log(sensors);
+	<script>
+		async function loadSensors() {
+			try {
+				const res = await fetch("/api/sensors");
+				const sensors = await res.json();
+				console.log(sensors);
 
-			const container = document.getElementById("ini_dia");
+				const container = document.getElementById("ini_dia");
 
-			let html = `
+				let html = `
 				<div class="col-xs-12">
 					<div class="box-content card white">
 						<h4 class="box-title">Daftar Alamat Sensor Aktif</h4>
@@ -88,25 +101,25 @@
 								<tbody>
 			`;
 
-			if (!sensors.length) {
-				html += `
+				if (!sensors.length) {
+					html += `
 					<tr>
 						<td colspan="3" class="text-center">Tidak ada data</td>
 					</tr>
 				`;
-			} else {
-				sensors.forEach((sensor, index) => {
-					html += `
+				} else {
+					sensors.forEach((sensor, index) => {
+						html += `
 						<tr>
 							<td>${index + 1}</td>
 							<td>${sensor.id}</td>
 							<td>${sensor.alamat}</td>
 						</tr>
 					`;
-				});
-			}
+					});
+				}
 
-			html += `
+				html += `
 								</tbody>
 							</table>
 						</div>
@@ -114,15 +127,15 @@
 				</div>
 			`;
 
-			container.innerHTML = html;
+				container.innerHTML = html;
 
-		} catch (err) {
-			console.error("Failed load sensors", err);
+			} catch (err) {
+				console.error("Failed load sensors", err);
+			}
 		}
-	}
 
-	loadSensors();
-</script>
+		loadSensors();
+	</script>
 </body>
 
 </html>

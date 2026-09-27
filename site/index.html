@@ -1,325 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-	<meta charset="UTF-8">
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Sistem Monitoring Kualitas Udara</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+	<meta name="description" content="">
+	<meta name="author" content="">
 
+	<title>Login - Monitoring Kualitas Udara</title>
 	<link rel="stylesheet" href="assets/styles/style-horizontal.min.css">
-	<link rel="stylesheet" href="assets/plugin/mCustomScrollbar/jquery.mCustomScrollbar.min.css">
+	<!-- Waves Effect -->
 	<link rel="stylesheet" href="assets/plugin/waves/waves.min.css">
-	<link rel="stylesheet" href="assets/plugin/sweet-alert/sweetalert.css">
+
 </head>
 
 <body>
-	<header class="fixed-header">
-		<div class="header-top">
-			<div class="container">
-				<div class="pull-left">
-					<a href="index.html" class="logo">Monitor Kualitas Udara</a>
-				</div>
-			</div>
+
+<div id="single-wrapper">
+	<form action="#" class="frm-single">
+		<div class="inside">
+			<div class="title"><strong>Monitoring </strong>Kualitas Udara</div>
+			<!-- /.title -->
+			<div class="frm-title">Login</div>
+			<!-- /.frm-title -->
+			<div class="frm-input"><input type="text" placeholder="Username" class="frm-inp"><i class="fa fa-user frm-ico"></i></div>
+			<!-- /.frm-input -->
+			<div class="frm-input"><input type="password" placeholder="Password" class="frm-inp"><i class="fa fa-lock frm-ico"></i></div>
+			<!-- /.frm-input -->
+			<!-- /.clearfix -->
+			<button type="submit" class="frm-submit">Login<i class="fa fa-arrow-circle-right"></i></button>
+			<div class="frm-footer">Sulaiman - Universitas Muhammadiyah Parepare © 2026.</div>
+			<!-- /.footer -->
 		</div>
+		<!-- .inside -->
+	</form>
+	<!-- /.frm-single -->
+</div><!--/#single-wrapper -->
 
-		<nav class="nav-horizontal">
-			<div class="container">
-				<ul class="menu">
-					<li class="current">
-						<a href="index.html">
-							<i class="ico fa fa-home"></i>
-							<span>Halaman Utama</span>
-						</a>
-					</li>
-					<li>
-						<a href="list.html">
-							<i class="ico fa fa-list"></i>
-							<span>List Sensor</span>
-						</a>
-					</li>
-				</ul>
-			</div>
-		</nav>
-	</header>
-
-	<div id="wrapper">
-		<div class="main-content container">
-			<div class="row small-spacing" id="ini_dia"></div>
-
-			<div style="margin-top:20px;">
-				<button class="btn btn-primary" onclick="openDialog()">Add Sensor</button>
-			</div>
-
-			<footer class="footer">
-				<ul class="list-inline">
-					<li>2026 © SULAIMAN, Universitas Muhammadiyah Parepare.</li>
-				</ul>
-			</footer>
-		</div>
-	</div>
-
-	<!-- Modal -->
-	<div id="dialog"
-		style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.6); z-index:9999;">
-		<div style="background:#fff; padding:20px; width:350px; margin:100px auto; border-radius:10px;">
-			<h4>Tambah Sensor</h4>
-
-			<label>Alamat:</label>
-			<select id="alamat-select" class="form-control" onchange="gambar_preview()">
-				<option value="">-- Pilih Alamat --</option>
-			</select>
-
-			<div id="preview-container" style="margin-top:15px;"></div>
-			<hr>
-
-			
-
-			<button class="btn btn-success" onclick="addSensor()">Simpan</button>
-			<button class="btn btn-default" onclick="closeDialog()">Batal</button>
-		</div>
-	</div>
-
+	<!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+	<!--[if lt IE 9]>
+		<script src="assets/script/html5shiv.min.js"></script>
+		<script src="assets/script/respond.min.js"></script>
+	<![endif]-->
+	<!-- 
+	================================================== -->
+	<!-- Placed at the end of the document so the pages load faster -->
 	<script src="assets/scripts/jquery.min.js"></script>
+	<script src="assets/scripts/modernizr.min.js"></script>
 	<script src="assets/plugin/bootstrap/js/bootstrap.min.js"></script>
 	<script src="assets/plugin/nprogress/nprogress.js"></script>
-	<script src="assets/scripts/main.js"></script>
+	<script src="assets/plugin/waves/waves.min.js"></script>
 
-	<script>
-		function getStatus(aq) {
-			if (aq >= 90) return "Sangat Baik";
-			if (aq >= 70) return "Baik";
-			if (aq >= 50) return "Sedang";
-			if (aq > 30) return "Buruk";
-			return "Sangat Buruk";
-		}
+	<script src="assets/scripts/main.min.js"></script>
 
-		async function fetchAllSensors() {
-			const res = await fetch("/api/sensors");
-			return await res.json();
-		}
+    <!-- create a simple login script with admin&admin username and password and save the data to localStorage -->
+    <script>
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var username = document.querySelector('.frm-inp').value;
+            var password = document.querySelector('.frm-inp[type="password"]').value;
 
-		async function fetchSensorData(id) {
-			const res = await fetch(`/api/sensordata/${id}`);
-			return await res.json();
-		}
-
-		async function initSensors() {
-			const container = document.getElementById("ini_dia");
-			container.innerHTML = "";
-
-			const sensors = await fetchAllSensors();
-
-			for (const sensor of sensors) {
-				const data = await fetchSensorData(sensor.id);
-
-				const card = document.createElement("div");
-				card.className = "col-lg-6 col-xs-12";
-
-				if (!data || data.error) {
-					card.innerHTML = `
-				<div class="box-content card white">
-					<h4 class="box-title">Sensor ID: ${sensor.id}</h4>
-					<div class="card-content">
-						<p style="color: orange;">Belum Ada Data</p>
-					</div>
-				</div>
-			`;
-				} else {
-					card.innerHTML = `
-				<div class="box-content card white">
-					<h4 class="box-title">Sensor ID: ${sensor.id}</h4>
-					<div class="card-content">
-						<form class="form-horizontal">
-
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Alamat</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">${data.alamat}</p>
-								</div>
-							</div>
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Karbon Monoksida</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">
-										<span id="co2-${sensor.id}">-</span> ppm
-									</p>
-								</div>
-							</div>
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Karbon Oksida</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">
-										<span id="co-${sensor.id}">-</span> ppm
-									</p>
-								</div>
-							</div>
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Benzena</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">
-										<span id="bz-${sensor.id}">-</span> ppm
-									</p>
-								</div>
-							</div>
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Kualitas</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">
-										<span id="aq-${sensor.id}">-</span> %
-									</p>
-								</div>
-							</div>
-
-							<div class="form-group">
-								<label class="col-sm-4 control-label">Status</label>
-								<div class="col-sm-8">
-									<p class="form-control-static">
-										<span id="qa-${sensor.id}">-</span>
-									</p>
-								</div>
-							</div>
-
-						</form>
-					</div>
-				</div>
-			`;
-				}
-
-				container.appendChild(card);
-			}
-		}
-
-		async function updateSensorValues() {
-			const sensors = await fetchAllSensors();
-
-			for (const sensor of sensors) {
-				const data = await fetchSensorData(sensor.id);
-
-				if (!data || data.error) continue;
-
-				const co2 = document.getElementById(`co2-${sensor.id}`);
-				if (!co2) continue;
-
-				document.getElementById(`co2-${sensor.id}`).textContent = data.co2;
-				document.getElementById(`co-${sensor.id}`).textContent = data.co;
-				document.getElementById(`bz-${sensor.id}`).textContent = data.bz;
-				document.getElementById(`aq-${sensor.id}`).textContent = data.aq;
-				document.getElementById(`qa-${sensor.id}`).textContent = getStatus(data.aq);
-			}
-		}
-
-		function openDialog() {
-			document.getElementById("dialog").style.display = "block";
-			 // reset dropdown
-    document.getElementById("alamat-select").value = "";
-$("#preview-gambar").html("");
-			loadAlamat();
-		}
-
-		function closeDialog() {
-			document.getElementById("dialog").style.display = "none";
-		}
-
-		async function addSensor() {
-  const id = document.getElementById("alamat-select").value;
-
-  if (!id) {
-    alert("Pilih alamat terlebih dahulu!");
-    return;
-  }
-
-  try {
-    const res = await fetch("/api/addSensor", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ id })
-    });
-
-    const result = await res.json();
-
-    if (!res.ok) {
-      alert(result.error || "Gagal menambah sensor");
-      return;
-    }
-
-    alert("Sensor berhasil ditambahkan");
-
-    closeDialog();
-
-    // reset dropdown
-    document.getElementById("alamat-select").value = "";
-	$("#preview-gambar").html("");
-
-    // rebuild cards
-    await initSensors();
-    updateSensorValues();
-
-  } catch (err) {
-    console.error(err);
-    alert("Terjadi kesalahan");
-  }
-}
-
-
-
-
-
-		initSensors();
-		updateSensorValues();
-		setInterval(updateSensorValues, 5000);
-
-		async function loadAlamat() {
-			const res = await fetch("/api/alamat");
-			const data = await res.json();
-
-			const select = document.getElementById("alamat-select");
-			select.innerHTML = `<option value="">-- Pilih Alamat --</option>`;
-
-			data.forEach(item => {
-				select.innerHTML += `<option value="${item.id}">${item.alamat}</option>`;
-			});
-		}
-
-		function gambar_preview() {
-	const alamatId = document.getElementById("alamat-select").value;
-	const container = document.getElementById("preview-container");
-
-	container.innerHTML = "";
-
-	if (!alamatId) return;
-
-	const maxImages = 5; // try up to 5 images
-
-	for (let i = 1; i <= maxImages; i++) {
-		const path = `assets/images/${alamatId}/${i}.png`;
-
-		const img = new Image();
-
-		img.onload = function () {
-			img.style.width = "100%";
-			img.style.marginBottom = "10px";
-			img.style.borderRadius = "8px";
-			img.style.border = "1px solid #ddd";
-
-			container.appendChild(img);
-		};
-
-		img.onerror = function () {
-			// image doesn't exist → ignore
-		};
-
-		img.src = path;
-	}
-}
-	</script>
+            if (username === 'admin' && password === 'admin') {
+                localStorage.setItem('isLoggedIn', true);
+                window.location.href = 'monitor.html';
+            } else {
+                alert('Invalid username or password');
+            }
+        });
+    </script>
 </body>
-
 </html>
